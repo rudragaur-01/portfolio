@@ -97,7 +97,7 @@ const Hero = () => {
           <div className="size-32 md:size-56 rounded-full overflow-hidden border border-border bg-muted">
             <img
               src="/profile.png"
-              alt="Rudra Gaur"
+              alt="Rudra Gaur, Full Stack Developer based in Noida, India"
               className="w-full h-full object-cover"
             />
           </div>

@@ -24,12 +24,13 @@ const ProjectCard = ({
       href={projectLink}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={`${title} – ${isGithub ? "view source on GitHub" : "visit live site"} (opens in a new tab)`}
       className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-foreground/5 hover:border-foreground/20"
     >
       <div className="relative overflow-hidden border-b border-border bg-muted aspect-16/10">
         <img
           src={imgSrc}
-          alt={title}
+          alt={`Screenshot of ${title}`}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <span className="absolute top-3 left-3 rounded-full bg-background/80 backdrop-blur px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-foreground border border-border">

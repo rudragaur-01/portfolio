@@ -4,10 +4,19 @@ import { Moon, Sun } from "lucide-react";
 
 const ThemeToggle = () => {
   const toggle = () => {
+    // Suspend all transitions so every element swaps colors in the same frame.
+    const style = document.createElement("style");
+    style.textContent = "*,*::before,*::after{transition:none!important}";
+    document.head.appendChild(style);
+
     const isDark = document.documentElement.classList.toggle("dark");
     try {
       localStorage.setItem("theme", isDark ? "dark" : "light");
     } catch {}
+
+    // Force a reflow so the new colors apply before transitions come back.
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => style.remove());
   };
 
   return (
