@@ -1,20 +1,20 @@
 // Renders public/og.png (1200x630) for social previews. Run: npm run generate:og
 import { writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
 import { ImageResponse } from "next/og.js";
+import sharp from "sharp";
 
-// Site dark theme tokens (app/globals.css), converted from oklch.
-const colors = {
-  background: "#0c0b0a",
-  foreground: "#f1f1ef",
-  muted: "#9b9893",
-  border: "rgba(255,255,255,0.1)",
-  success: "#4fce7c",
-};
+const colors = { background: "#17171c", foreground: "#f2eee9", muted: "#aeaab0" };
+
+const photo = await sharp(fileURLToPath(new URL("../public/rudra-gaur.png", import.meta.url)))
+  .resize({ height: 630 })
+  .jpeg({ quality: 92 })
+  .toBuffer();
 
 const loadFonts = async () => {
   const css = await fetch(
-    "https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono:wght@400&display=swap"
+    "https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400&display=swap"
   ).then((res) => res.text());
 
   const faces = [...css.matchAll(/font-family: '([^']+)';[^}]*?font-weight: (\d+);[^}]*?url\(([^)]+)\)/g)];
@@ -34,71 +34,44 @@ const image = h(
       width: "100%",
       height: "100%",
       display: "flex",
-      flexDirection: "column",
-      justifyContent: "space-between",
-      padding: "72px 80px",
+      position: "relative",
       backgroundColor: colors.background,
-      backgroundImage:
-        "radial-gradient(ellipse 60% 55% at 50% -10%, rgba(255,255,255,0.08), transparent)",
       color: colors.foreground,
-      fontFamily: "Geist",
+      fontFamily: "Mona Sans",
     },
   },
-  h(
-    "div",
-    { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
-    h("div", { style: { fontFamily: "Geist Mono", fontSize: 28 } }, "rudra.gaur"),
-    h(
-      "div",
-      {
-        style: {
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          padding: "10px 20px",
-          borderRadius: 999,
-          border: `1px solid ${colors.border}`,
-          backgroundColor: "#161514",
-          color: colors.muted,
-          fontSize: 22,
-        },
-      },
-      h("div", {
-        style: { width: 12, height: 12, borderRadius: 999, backgroundColor: colors.success },
-      }),
-      "Open to new opportunities"
-    )
-  ),
-  h(
-    "div",
-    { style: { display: "flex", flexDirection: "column" } },
-    h(
-      "div",
-      { style: { fontSize: 120, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1 } },
-      "Rudra Gaur"
-    ),
-    h(
-      "div",
-      { style: { marginTop: 24, fontSize: 44, color: "rgba(241,241,239,0.8)" } },
-      "Full Stack Developer"
-    )
-  ),
+  h("img", {
+    src: `data:image/jpeg;base64,${photo.toString("base64")}`,
+    width: 588,
+    height: 630,
+    style: { position: "absolute", right: 0, top: 0 },
+  }),
+  h("div", {
+    style: {
+      position: "absolute",
+      right: 388,
+      top: 0,
+      width: 201,
+      height: 630,
+      backgroundImage: `linear-gradient(to right, ${colors.background}, rgba(23,23,28,0))`,
+    },
+  }),
   h(
     "div",
     {
       style: {
+        position: "absolute",
+        left: 72,
+        top: 0,
+        bottom: 0,
+        width: 600,
         display: "flex",
-        justifyContent: "space-between",
-        gap: 32,
-        paddingTop: 32,
-        borderTop: `1px solid ${colors.border}`,
-        fontFamily: "Geist Mono",
-        fontSize: 22,
-        color: colors.muted,
+        flexDirection: "column",
+        justifyContent: "center",
       },
     },
-    h("div", null, "React · Next.js · Node.js · MongoDB · PostgreSQL"),
-    h("div", null, "rudradev.vercel.app")
+    h("div", { style: { fontSize: 88, letterSpacing: "-0.035em", lineHeight: 1.05 } }, "Rudra Gaur"),
+    h("div", { style: { marginTop: 24, fontSize: 36, color: colors.muted } }, "Full stack developer, Noida")
   )
 );
 

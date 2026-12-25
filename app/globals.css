@@ -1,13 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* Phones held sideways. */
+@custom-variant short (@media (max-height: 500px));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-mona);
+  --color-lamp: #f3bf94;
+  --text-title: clamp(2rem, 3.6vw, 3.25rem);
+  --spacing-section: clamp(4.5rem, 11vw, 10rem);
+  --spacing-gutter: clamp(1.25rem, 4vw, 3rem);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -31,66 +35,140 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* --background is sampled from the backdrop of the portrait so the photo melts into the page. */
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.99 0.002 90);
-  --foreground: oklch(0.18 0.005 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.005 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.005 60);
-  --primary: oklch(0.18 0.005 60);
-  --primary-foreground: oklch(0.985 0.002 90);
-  --secondary: oklch(0.955 0.003 90);
-  --secondary-foreground: oklch(0.22 0.005 60);
-  --muted: oklch(0.955 0.003 90);
-  --muted-foreground: oklch(0.5 0.01 60);
-  --accent: oklch(0.945 0.004 90);
-  --accent-foreground: oklch(0.18 0.005 60);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.62 0.15 150);
-  --border: oklch(0.91 0.004 80);
-  --input: oklch(0.91 0.004 80);
-  --ring: oklch(0.7 0.01 60);
-}
-
-.dark {
-  --background: oklch(0.145 0.003 60);
-  --foreground: oklch(0.96 0.002 90);
-  --card: oklch(0.18 0.004 60);
-  --card-foreground: oklch(0.96 0.002 90);
-  --popover: oklch(0.18 0.004 60);
-  --popover-foreground: oklch(0.96 0.002 90);
-  --primary: oklch(0.96 0.002 90);
-  --primary-foreground: oklch(0.18 0.005 60);
-  --secondary: oklch(0.23 0.004 60);
-  --secondary-foreground: oklch(0.96 0.002 90);
-  --muted: oklch(0.23 0.004 60);
-  --muted-foreground: oklch(0.68 0.008 60);
-  --accent: oklch(0.24 0.004 60);
-  --accent-foreground: oklch(0.96 0.002 90);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.75 0.16 150);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.55 0.01 60);
+  --background: #17171c;
+  --foreground: #f2eee9;
+  --card: #202027;
+  --card-foreground: #f2eee9;
+  --popover: #202027;
+  --popover-foreground: #f2eee9;
+  --primary: #f2eee9;
+  --primary-foreground: #17171c;
+  --secondary: #2a2a33;
+  --secondary-foreground: #f2eee9;
+  --muted: #202027;
+  --muted-foreground: #aeaab0;
+  --accent: #2a2a33;
+  --accent-foreground: #f2eee9;
+  --destructive: #ff7b72;
+  --success: #7fcf9f;
+  --border: #36363f;
+  --input: #36363f;
+  --ring: #f3bf94;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
-    scroll-behavior: smooth;
-    color-scheme: light;
-  }
-  html.dark {
     color-scheme: dark;
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans text-[1.0625rem] leading-relaxed antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
   }
   ::selection {
-    @apply bg-foreground text-background;
+    @apply bg-lamp text-background;
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[80rem] px-gutter;
+}
+
+@utility title {
+  @apply text-title;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility link {
+  @apply underline decoration-lamp/60 underline-offset-[0.35em] transition-colors hover:decoration-lamp;
+}
+
+/* Fades every edge of the portrait except the top into the page. */
+@utility portrait {
+  mask-image:
+    linear-gradient(to top, transparent 2%, black 42%),
+    linear-gradient(to right, transparent, black 26%, black 74%, transparent),
+    linear-gradient(to bottom, transparent, black 12%);
+  mask-composite: intersect;
+}
+
+@utility lamp-glow {
+  background: radial-gradient(closest-side, rgb(243 191 148 / 0.42), rgb(243 191 148 / 0.15) 50%, transparent);
+}
+
+/* A blurred copy of a screenshot, as the light its screen throws into the room. */
+@utility spill {
+  filter: blur(70px) brightness(0.8) saturate(3.5);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page load: the lamp comes on. */
+  .lamp-on {
+    animation: lamp-on 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .portrait-on {
+    animation: portrait-on 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .race {
+    animation: race linear both;
+  }
+
+  /* Each screen warms up as it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    .screen {
+      animation: screen-on linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+    .spill {
+      animation: spill-on linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 50%;
+    }
+  }
+}
+
+@keyframes lamp-on {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes portrait-on {
+  from {
+    filter: brightness(0.25);
+  }
+}
+@keyframes race {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes screen-on {
+  from {
+    transform: scale(0.93);
+    filter: brightness(0.45);
+  }
+}
+@keyframes spill-on {
+  from {
+    opacity: 0;
   }
 }
