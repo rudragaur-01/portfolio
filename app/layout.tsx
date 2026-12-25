@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import ThemeToggle from "@/components/ThemeToggle";
-import { SITE_URL } from "@/constants/site";
+import type { Metadata, Viewport } from "next";
+import { Mona_Sans } from "next/font/google";
+import { GITHUB, LINKEDIN, SITE_URL } from "@/constants/site";
+import Header from "@/components/Header";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const OG_TITLE = "Rudra Gaur | Full Stack Developer";
@@ -64,13 +64,18 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#17171c",
+  colorScheme: "dark",
+};
+
 // schema.org Person data for search engine rich results.
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Rudra Gaur",
   url: SITE_URL,
-  image: `${SITE_URL}/profile.png`,
+  image: `${SITE_URL}/rudra-gaur.png`,
   jobTitle: "Full Stack Developer",
   worksFor: { "@type": "Organization", name: "Frisson Devhub" },
   address: {
@@ -93,14 +98,8 @@ const personJsonLd = {
     "Strapi",
     "Sitecore",
   ],
-  sameAs: [
-    "https://github.com/rudragaur-01",
-    "https://www.linkedin.com/in/rudra-gaur-5a8b40409/",
-  ],
+  sameAs: [GITHUB, LINKEDIN],
 };
-
-// Applies the saved theme before paint (dark by default) to avoid a flash.
-const themeScript = `(function(){try{if(localStorage.getItem("theme")==="light"){document.documentElement.classList.remove("dark")}}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -110,11 +109,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${geistSans.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
+      className={mona.variable}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -122,20 +119,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>
-        <header className="sticky top-0 z-20 border-b border-border/60 bg-background/70 backdrop-blur-md">
-          <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-            <a
-              href="#"
-              className="font-mono text-sm font-medium tracking-tight"
-            >
-              rudra.gaur
-            </a>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <main>{children}</main>
+      <body id="top">
+        <Header />
+        <main className="overflow-x-clip">{children}</main>
       </body>
     </html>
   );
